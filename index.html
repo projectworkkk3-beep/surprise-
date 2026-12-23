@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Look What He Made For ME 🎀</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Caveat, Playfair Display, Quicksand -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,600&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- React 18 & Babel Standalone (to run JSX directly in a single HTML file) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    .font-hand { font-family: 'Caveat', cursive; }
+    .font-serif-rom { font-family: 'Playfair Display', serif; }
+    .font-sans { font-family: 'Quicksand', sans-serif; }
+
+    @keyframes floatDrift {
+      0% { transform: translateY(-20px) translateX(0px) rotate(0deg); }
+      50% { transform: translateY(50vh) translateX(22px) rotate(180deg); }
+      100% { transform: translateY(110vh) translateX(-18px) rotate(360deg); }
+    }
+    .animate-float-drift {
+      animation: floatDrift linear infinite;
+    }
+
+    @keyframes treeDraw {
+      from { stroke-dashoffset: 400; }
+      to { stroke-dashoffset: 0; }
+    }
+    .tree-branch-draw {
+      stroke-dasharray: 400;
+      stroke-dashoffset: 400;
+      animation: treeDraw 1.2s ease-out forwards;
+    }
+
+    @keyframes blossomPop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .blossom-pop {
+      transform: scale(0);
+      opacity: 0;
+      animation: blossomPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.2); }
+    }
+    .animate-wave {
+      animation: waveBar 0.7s ease-in-out infinite;
+    }
+
+    @keyframes softGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .bg-romantic-shift {
+      background-size: 200% 200%;
+      animation: softGradient 12s ease infinite;
+    }
+
+    .paper-texture {
+      background-color: #FFFDF7;
+      background-image:
+        linear-gradient(rgba(244, 114, 182, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(180, 140, 120, 0.08) 1px, transparent 0);
+      background-size: 100% 34px, 18px 18px;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .animate-twinkle {
+      animation: twinkle ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    .animate-wiggle {
+      animation: wiggle 2.6s ease-in-out infinite;
+    }
+
+    @keyframes loadFill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .animate-load-fill {
+      animation: loadFill 2.8s linear forwards;
+    }
+    .gift-flip-card { perspective: 1000px; }
+    .gift-flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
+    }
+    .gift-flip-inner.is-open { transform: rotateY(180deg); }
+    .gift-flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .gift-flip-back { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="m-0 p-0 font-sans select-none">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    // -----------------------------------------------------------------------
+    // Lightweight Inline SVG Icons (no external icon library needed)
+    // -----------------------------------------------------------------------
+    const Icon = ({ path, className = 'w-4 h-4', size, style, fill = 'none' }) => (
+      <svg
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill={fill}
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+        style={style}
+      >
+        {path}
+      </svg>
+    );
+
+    const HeartIcon = ({ className, size, style }) => (
+      <Icon
+        className={className}
+        size={size}
+        style={style}
+        fill="currentColor"
+        path={<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />}
+      />
+    );
+    const SparklesIcon = (props) => (
+      <Icon
+        {...props}
+        path={<><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /><path d="M5 3v4" /><path d="M19 17v4" /><path d="M3 5h4" /><path d="M17 19h4" /></>}
+      />
+    );
+    const UploadIcon = (props) => (
+      <Icon {...props} path={<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></>} />
+    );
+    const XIcon = (props) => (
+      <Icon {...props} path={<><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>} />
+    );
+    const PlayIcon = (props) => (
+      <Icon {...props} fill="currentColor" path={<polygon points="6 3 20 12 6 21 6 3" />} />
+    );
+    const PauseIcon = (props) => (
+      <Icon {...props} fill="currentColor" path={<><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></>} />
+    );
+    const RotateCcwIcon = (props) => (
+      <Icon {...props} path={<><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></>} />
+    );
+    const ImageIcon = (props) => (
+      <Icon {...props} path={<><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></>} />
+    );
+    const MusicIcon = (props) => (
+      <Icon {...props} path={<><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></>} />
+    );
+    const GiftIcon = (props) => (
+      <Icon {...props} path={<><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13" /><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></>} />
+    );
+    const ChevronRightIcon = (props) => (
+      <Icon {...props} path={<path d="m9 18 6-6-6-6" />} />
+    );
+    const CheckIcon = (props) => (
+      <Icon {...props} path={<path d="M20 6 9 17l-5-5" />} />
+    );
+    const TrashIcon = (props) => (
+      <Icon {...props} path={<><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></>} />
+    );
+
+    // -----------------------------------------------------------------------
+    // Default Content & Storage Keys
+    // -----------------------------------------------------------------------
+    const DEFAULT_CONTENT = {
+      openingTitle: 'Look What I Made For ME',
+      openingEmojis: '🥺 🎀',
+      room1Heading: 'Still you. Always you.',
+      room1Signature: '— Yours, always',
+      room2Title: 'photos',
+      room2Subtitle: 'Little moments, big feelings — memories.',
+      photos: [
+        { id: 1, src: 'sg13.jpeg', caption: 'beautiful baccha', rotation: -3.5, theme: 'sunset' },
+        { id: 2, src: 'sg3.jpeg', caption:  'mischievous smile', rotation: 2.5, theme: 'coffee' },
+        { id: 3, src: 'sg11.jpeg', caption: 'my little cat', rotation: -1.8, theme: 'stars' },
+        { id: 4, src: 'sg8.jpeg', caption: 'unfairly gorgeous', rotation: 3.8, theme: 'rain' },
+        { id: 5, src: 'sg5.jpeg', caption: 'my favourite flower', rotation: -2.6, theme: 'flowers' },
+        { id: 6, src: 'sg6.jpeg', caption: 'eyes talks?', rotation: 2.2, theme: 'eyes' },
+        { id: 7, src: 'sg9.jpeg', caption: 'My favourite smile', rotation: -3.2, theme: 'polaroid' },
+        { id: 8, src: 'sg7.jpeg', caption: 'Home is wherever you are', rotation: 1.9, theme: 'home' },
+      ],
+      room3Heading: 'A little secret just for you',
+      secretPhotoSrc: 'we.jpeg',
+      secretCaption: 'one of my favourite moments of all time 💕',
+      letterText: `I don't think I tell you this enough, but meeting you has been one of the best things that's ever happened to me.
+
+Thank you for being patient with me, making me laugh, listening to my endless talks, and loving me even on the days I'm difficult.
+
+No matter how busy life gets, I hope you always remember one thing... you'll always be my bestesttt friend nd im here for you.
+
+I love you more than words can ever explain.`,
+      letterSignature: 'Forever yours ♡',
+      audioTitle: 'The song that brings back memories of you',
+      audioSrc: 'darkhaast.mp3' ,
+      room5Heading: 'Tap each gift for a hidden note',
+      giftBoxes: [
+        {
+          id: 1,
+      
+          title: 'Open when you smile',
+          message: 'Your laugh is genuinely my favourite in the entire universe. Never stop shining bbg.',
+          color: '#F43F5E',
+          ribbon: '#FDE047',
+        },
+        {
+          id: 2,
+          title: 'Open when you miss me',
+          message: 'I am always right here with you bbydoll.',
+          color: '#EC4899',
+          ribbon: '#FFFDF7',
+        },
+        {
+          id: 3,
+          title: 'Make a wish',
+          message: 'i hope your all wishes come true!!',
+          color: '#BE123C',
+          ribbon: '#F59E0B',
+        },
+      ],
+      finalMessage: 'In a world full of temporary things, you are my forever.',
+      finalSubtext: 'Made with all my love',
+    };
+
+    const STORAGE_KEY_CONTENT = 'romantic_gift_content_v1';
+    const STORAGE_KEY_ROOM = 'romantic_gift_room_v1';
+
+    // -----------------------------------------------------------------------
+    // Tasteful Pastel SVG Illustrations for Un-uploaded Photo Slots
+    // -----------------------------------------------------------------------
+    const PastelIllustration = ({ theme, className = 'w-full h-full' }) => {
+      switch (theme) {
+        case 'sunset':
+          return (
+            <svg viewBox="0 0 240 240" className={className} xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sunSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FFE4EC" />
+                  <stop offset="55%" stopColor="#FBCFE8" />
+                  <stop offset="100%" stopColor="#FDE68A" />
+                </linearGradient>
+              </defs>
+              <rect width="240" height="240" fill="url(#sunSky)" />
+              <circle cx="120" cy="145" r="46" fill="#FDE047" opacity="0.85" />
+              <path d="M0 165 Q60 140 120 160 T240 155 L240 240 L0 240 Z" fill="#F472B6" opacity="0.35" />
+              <path d="M0 185 Q80 165 160 188 T240 178 L240 240 L0 240 Z" fill="#9D174D" opacity="0.22" />
+              <path d="M110 88 C110 82 120 82 120 90 C120 82 130 82 130 88 C130 96 120 102 120 102 C120 102 110 96 110 88Z" fill="#E11D48" opacity="0.6" />
+            </svg>
+          );
+        case 'coffee':
+          return (
+            <svg viewBox="0 0 240 240" className={className} xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="240" fill="#FAF3E0" />
+              <circle cx="120" cy="120" r="85" fill="#FFE4EC" opacity="0.6" />
+              <ellipse cx="120" cy="176" rx="58" ry="12" fill="#E7D8C5" />
+              <path d="M78 108 L86 168 Q120 182 154 168 L162 108 Z" fill="#FFFDF7" stroke="#D4A373" strokeWidth="3" />
+              <path d="M161 118 Q182 120 179 140 Q176 154 156 152" fill="none" stroke="#D4A373" strokeWidth="4" strokeLinecap="round" />
+              <ellipse cx="120" cy="108" rx="42" ry="9" fill="#B07D62" />
+              <path d="M105 90 Q100 76 108 66" fill="none" stroke="#EC4899" strokeWidth="2.5" strokeLinecap="round" opacity="0.6" />
+              <path d="M122 86 Q117 72 125 60" fill="none" stroke="#E11D48" strokeWidth="2.5" strokeLinecap="round" opacity="0.6" />
+              <path d="M138 92 Q133 78 140 68" fill="none" stroke="#EC4899" strokeWidth="2.5" strokeLinecap="round" opacity="0.6" />
+            </svg>
+          );
+        case 'stars':
+          return (
+            <svg viewBox="0 0 240 240" className={className} xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="nightGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#4C1D3D" />
+                  <stop offset="100%" stopColor="#9D174D" />
+                </linearGradient>
+              </defs>
+              <rect width="240" height="240" fill="url(#nightGrad)" />
+              <path d="M150 58 A36 36 0 1 0 178 110 A28 28 0 1 1 150 58 Z" fill="#FDE68A" />
+              {[[45, 50], [80, 90], [60, 145], [190, 150], [115, 65], [195, 65], [35, 110], [140, 155]].map(([cx, cy], idx) => (
+                <circle key={idx} cx={cx} cy={cy} r={idx % 2 === 0 ? 3 : 2} fill="#FFFDF7" opacity="0.85" />
+              ))}
+              <path d="M0 190 Q120 155 240 195 L240 240 L0 240 Z" fill="#2E1024" opacity="0.55" />
+            </svg>
+          );
+        case 'rain':
+          return (
+            <svg viewBox="0 0 240 240" className={className} xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="240" fill="#FCE7F3" />
+              <path d="M62 118 Q62 72 120 72 Q178 72 178 118 Z" fill="#E11D48" opacity="0.78" />
+              <path d="M120 118 L120 175 Q120 186 110 186 Q102 186 102 177" fill="none" stroke="#6D1A36" strokeWidth="4" strokeLinecap="round" />
+              {[40, 75, 110, 150, 185, 205].map((x, i) => (
+                <line key={i} x1={x} y1={28 + (i % 3) * 18} x2={x - 8} y2={48 + (i % 3) * 18} stroke="#EC4899" strokeWidth="2" strokeLinecap="round" opacity="0.45" />
+              ))}
+              <ellipse cx="120" cy="200" rx="60" ry="10" fill="#F472B6" opacity="0.2" />
+            </svg>
+          );
+        case 'flowers':
+          return (
+            <svg viewBox="0 0 240 240" className={className} xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="240" fill="#FFF0F5" />
+              <line x1="120" y1="210" x2="120" y2="115" stroke="#86EFAC" strokeWidth="6" strokeLinecap="round" />
+              <line x1="120" y1="190" x2="78" y2="132" stroke="#86EFAC" strokeWidth="5" strokeLinecap="round" />
+              <line x1="120" y1="190" x2="162" y2="132" stroke="#86EFAC" strokeWidth="5" strokeLinecap="round" />
+              <circle cx="120" cy="96" r="24" fill="#F43F5E" opacity="0.82" />
+              <circle cx="78" cy="122" r="20" fill="#EC4899" opacity="0.75" />
+              <circle cx="162" cy="122" r="20" fill="#FB7185" opacity="0.82" />
+              <circle cx="120" cy="96" r="8" fill="#FDE047" />
+              <circle cx="78" cy="122" r="6" fill="#FDE047" />
+              <circle cx="162" cy="122" r="6" fill="#FDE047" />
+            </svg>
+          );
+        case 'picnic':
+          return (
+            <svg viewBox="0 0 240 240" className={className} xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="240" fill="#FEF9C3" />
+              <circle cx="185" cy="56" r="26" fill="#FACC15" opacity="0.7" />
+              <path d="M0 155 Q120 135 240 160 L240 240 L0 240 Z" fill="#FBCFE8" opacity="0.85" />
+              <polygon points="55,195 185,195 162,155 78,155" fill="#FFFDF7" />
+              <polygon points="75,195 105,195 102,155 88,155" fill="#F472B6" opacity="0.4" />
+              <polygon points="135,195 165,195 152,155 138,155" fill="#F472B6" opacity="0.4" />
+            </svg>
+          );
+        case 'polaroid':
+          return (
+            <svg viewBox="0 0 240 240" className={className} xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="240" fill="#FFE4EC" />
+              <circle cx="120" cy="120" r="68" fill="#FFFDF7" opacity="0.65" />
+              <path d="M120 162 C72 132 62 94 86 78 C102 68 115 78 120 90 C125 78 138 68 154 78 C178 94 168 132 120 162 Z" fill="#E11D48" opacity="0.78" />
+              <circle cx="100" cy="96" r="6" fill="#FFFDF7" opacity="0.5" />
+            </svg>
+          );
+        default:
+          return (
+            <svg viewBox="0 0 240 240" className={className} xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="240" fill="#FAF3E0" />
+              <polygon points="120,58 55,116 185,116" fill="#BE123C" opacity="0.72" />
+              <rect x="74" y="116" width="92" height="72" rx="4" fill="#FFFDF7" stroke="#FBCFE8" strokeWidth="3" />
+              <rect x="108" y="142" width="24" height="46" rx="10" fill="#EC4899" opacity="0.5" />
+              <path d="M114 96 C114 91 120 91 120 97 C120 91 126 91 126 96 C126 102 120 106 120 106 C120 106 114 102 114 96Z" fill="#FDE047" />
+            </svg>
+          );
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // Ambient Floating Particles
+    // -----------------------------------------------------------------------
+    const FloatingPetals = ({ count = 16, mode = 'mixed' }) => {
+      const items = useRef(
+        Array.from({ length: count }).map((_, i) => ({
+          id: i,
+          left: Math.random() * 100,
+          size: 10 + Math.random() * 14,
+          duration: 7 + Math.random() * 9,
+          delay: Math.random() * 8,
+          opacity: 0.35 + Math.random() * 0.45,
+          kind: mode === 'mixed' ? (i % 3 === 0 ? 'heart' : 'petal') : mode === 'hearts' ? 'heart' : 'petal',
+        }))
+      ).current;
+
+      return (
+        <div className="pointer-events-none fixed inset-0 overflow-hidden z-10">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className="absolute animate-float-drift"
+              style={{
+                left: `${item.left}%`,
+                top: '-30px',
+                animationDuration: `${item.duration}s`,
+                animationDelay: `${item.delay}s`,
+                opacity: item.opacity,
+              }}
+            >
+              {item.kind === 'heart' ? (
+                <HeartIcon
+                  size={item.size}
+                  className="text-rose-400"
+                  style={{ filter: 'drop-shadow(0 0 6px rgba(244,63,94,0.4))' }}
+                />
+              ) : (
+                <div
+                  className="rounded-full bg-gradient-to-br from-pink-200 to-rose-300"
+                  style={{
+                    width: item.size,
+                    height: item.size * 0.65,
+                    borderRadius: '60% 40% 60% 40%',
+                    transform: `rotate(${item.id * 37}deg)`,
+                    boxShadow: '0 0 8px rgba(255,192,203,0.6)',
+                  }}
+                />
+              )}
+            </div>
+          ))}
+        </div>
+      );
+    };
+
+    // -----------------------------------------------------------------------
+    // Room 1 — Animated Cherry Blossom Tree
+    // -----------------------------------------------------------------------
+    const CherryBlossomTree = () => {
+      const blossoms = [
+        { cx: 165, cy: 118, r: 10 }, { cx: 192, cy: 96, r: 13 }, { cx: 222, cy: 86, r: 11 },
+        { cx: 252, cy: 92, r: 14 }, { cx: 280, cy: 112, r: 12 }, { cx: 210, cy: 126, r: 9 },
+        { cx: 245, cy: 122, r: 10 }, { cx: 145, cy: 142, r: 11 }, { cx: 300, cy: 136, r: 11 },
+        { cx: 178, cy: 148, r: 8 }, { cx: 268, cy: 144, r: 9 }, { cx: 205, cy: 74, r: 10 },
+        { cx: 238, cy: 70, r: 9 }, { cx: 158, cy: 100, r: 9 }, { cx: 286, cy: 94, r: 8 },
+        { cx: 132, cy: 162, r: 8 }, { cx: 312, cy: 156, r: 9 }, { cx: 226, cy: 106, r: 12 },
+      ];
+      return (
+        <svg viewBox="0 0 440 360" className="w-full max-w-[440px] h-auto mx-auto overflow-visible">
+          <ellipse cx="220" cy="342" rx="135" ry="16" fill="#F9A8D4" opacity="0.38" />
+          <g opacity="0.9">
+            <path d="M128 342 Q124 330 118 326 M128 342 Q132 328 136 324" stroke="#86EFAC" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+            <path d="M172 344 Q168 334 164 330 M172 344 Q176 332 180 328" stroke="#86EFAC" strokeWidth="3" strokeLinecap="round" fill="none" />
+            <path d="M276 344 Q272 332 268 328 M276 344 Q280 330 284 326" stroke="#86EFAC" strokeWidth="3" strokeLinecap="round" fill="none" />
+            <path d="M312 342 Q308 330 304 326 M312 342 Q316 328 322 325" stroke="#86EFAC" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+            <circle cx="118" cy="326" r="4" fill="#F9A8D4" /><circle cx="118" cy="326" r="1.5" fill="#FDE047" />
+            <circle cx="164" cy="330" r="3.5" fill="#FBCFE8" /><circle cx="164" cy="330" r="1.4" fill="#FDE047" />
+            <circle cx="284" cy="326" r="4" fill="#F472B6" /><circle cx="284" cy="326" r="1.5" fill="#FDE047" />
+            <circle cx="322" cy="325" r="3.5" fill="#FBCFE8" /><circle cx="322" cy="325" r="1.4" fill="#FDE047" />
+          </g>
+          <path d="M220 342 C218 295 214 250 220 198 C222 175 218 155 214 132" fill="none" stroke="#6D2838" strokeWidth="12" strokeLinecap="round" className="tree-branch-draw" style={{ animationDelay: '0.1s' }} />
+          <path d="M218 232 C194 205 170 185 138 164" fill="none" stroke="#6D2838" strokeWidth="6.5" strokeLinecap="round" className="tree-branch-draw" style={{ animationDelay: '0.5s' }} />
+          <path d="M220 218 C248 192 276 172 308 154" fill="none" stroke="#6D2838" strokeWidth="6.5" strokeLinecap="round" className="tree-branch-draw" style={{ animationDelay: '0.6s' }} />
+          <path d="M216 178 C195 148 178 128 160 106" fill="none" stroke="#6D2838" strokeWidth="5" strokeLinecap="round" className="tree-branch-draw" style={{ animationDelay: '0.9s' }} />
+          <path d="M220 172 C244 146 264 124 282 100" fill="none" stroke="#6D2838" strokeWidth="5" strokeLinecap="round" className="tree-branch-draw" style={{ animationDelay: '1.0s' }} />
+          <path d="M215 142 C218 118 228 96 238 74" fill="none" stroke="#6D2838" strokeWidth="4" strokeLinecap="round" className="tree-branch-draw" style={{ animationDelay: '1.15s' }} />
+          {blossoms.map((b, i) => (
+            <g key={i} className="blossom-pop" style={{ transformOrigin: `${b.cx}px ${b.cy}px`, animationDelay: `${1.25 + i * 0.08}s` }}>
+              <circle cx={b.cx} cy={b.cy} r={b.r + 3} fill="#FBCFE8" opacity="0.55" />
+              <circle cx={b.cx - b.r * 0.35} cy={b.cy - b.r * 0.2} r={b.r * 0.65} fill="#F9A8D4" />
+              <circle cx={b.cx + b.r * 0.35} cy={b.cy - b.r * 0.15} r={b.r * 0.6} fill="#FCE7F3" />
+              <circle cx={b.cx} cy={b.cy + b.r * 0.3} r={b.r * 0.62} fill="#F472B6" opacity="0.8" />
+              <circle cx={b.cx} cy={b.cy} r={b.r * 0.25} fill="#FDE047" />
+            </g>
+          ))}
+        </svg>
+      );
+    };
+
+    // -----------------------------------------------------------------------
+    // Room 3 — Interactive Scratch-to-Reveal Card
+    // -----------------------------------------------------------------------
+    const ScratchCard = ({ secretPhotoSrc, onUpload, caption }) => {
+      const canvasRef = useRef(null);
+      const fileRef = useRef(null);
+      const [isDrawing, setIsDrawing] = useState(false);
+      const [revealed, setRevealed] = useState(false);
+      const [percent, setPercent] = useState(0);
+
+      const paintGoldFoil = useCallback(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.globalCompositeOperation = 'source-over';
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#D4AF37');
+        grad.addColorStop(0.28, '#FDE047');
+        grad.addColorStop(0.55, '#C59B27');
+        grad.addColorStop(0.8, '#FACC15');
+        grad.addColorStop(1, '#B8860B');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 160; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.28)' : 'rgba(139,101,8,0.18)';
+          ctx.beginPath();
+          ctx.arc(Math.random() * w, Math.random() * h, Math.random() * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#5C3D00';
+        ctx.font = 'bold 26px "Playfair Display", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Scratch to see it', w / 2, h / 2 - 12);
+        ctx.font = '15px "Quicksand", sans-serif';
+        ctx.fillText('swipe with your finger or mouse ✨', w / 2, h / 2 + 22);
+        setRevealed(false);
+        setPercent(0);
+      }, []);
+
+      useEffect(() => { paintGoldFoil(); }, [paintGoldFoil]);
+
+      const checkProgress = () => {
+        const canvas = canvasRef.current;
+        if (!canvas || revealed) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = imageData.data;
+        let transparent = 0;
+        const total = pixels.length / 4;
+        for (let i = 3; i < pixels.length; i += 4) {
+          if (pixels[i] < 128) transparent++;
+        }
+        const pct = Math.round((transparent / total) * 100);
+        setPercent(pct);
+        if (pct >= 52) setRevealed(true);
+      };
+
+      const scratchAt = (clientX, clientY) => {
+        const canvas = canvasRef.current;
+        if (!canvas || revealed) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (clientX - rect.left) * (canvas.width / rect.width);
+        const y = (clientY - rect.top) * (canvas.height / rect.height);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 28, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      return (
+        <div className="flex flex-col items-center gap-4 w-full max-w-md mx-auto">
+          <div className="relative w-full aspect-[4/3] rounded-2xl p-2 bg-gradient-to-br from-amber-300 via-yellow-200 to-amber-500 shadow-[0_20px_50px_rgba(212,175,55,0.35)]">
+            <div className="relative w-full h-full rounded-xl overflow-hidden bg-rose-50">
+              {secretPhotoSrc ? (
+                <img src={secretPhotoSrc} alt="Secret memory" className={`w-full h-full object-cover transition-transform duration-700 ${revealed ? 'scale-100' : 'scale-105'}`} />
+              ) : (
+                <div className="w-full h-full relative">
+                  <PastelIllustration theme="sunset" />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-rose-900/10 backdrop-blur-[1px] p-4 text-center">
+                    <HeartIcon className="w-12 h-12 text-rose-500 mb-2 animate-pulse" />
+                    <p className="font-hand text-3xl text-rose-900 drop-shadow-sm">Our Secret Memory</p>
+                    <p className="font-sans text-xs text-rose-800/80 mt-1">Upload your own photo below anytime</p>
+                  </div>
+                </div>
+              )}
+              <canvas
+                ref={canvasRef}
+                width={480}
+                height={360}
+                className={`absolute inset-0 w-full h-full touch-none cursor-crosshair transition-opacity duration-700 ${revealed ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+                onMouseDown={(e) => { setIsDrawing(true); scratchAt(e.clientX, e.clientY); }}
+                onMouseMove={(e) => { if (!isDrawing) return; scratchAt(e.clientX, e.clientY); }}
+                onMouseUp={() => { setIsDrawing(false); checkProgress(); }}
+                onMouseLeave={() => { if (isDrawing) { setIsDrawing(false); checkProgress(); } }}
+                onTouchStart={(e) => { setIsDrawing(true); const t = e.touches[0]; scratchAt(t.clientX, t.clientY); }}
+                onTouchMove={(e) => { if (!isDrawing) return; const t = e.touches[0]; scratchAt(t.clientX, t.clientY); }}
+                onTouchEnd={() => { setIsDrawing(false); checkProgress(); }}
+              />
+              {revealed && (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <SparklesIcon className="w-10 h-10 text-yellow-300 absolute top-4 left-4 animate-ping" />
+                  <SparklesIcon className="w-7 h-7 text-pink-200 absolute top-6 right-8 animate-pulse" />
+                  <HeartIcon className="w-8 h-8 text-rose-400 absolute bottom-4 right-4 animate-bounce" />
+                  <HeartIcon className="w-6 h-6 text-pink-300 absolute bottom-8 left-6 animate-bounce" style={{ animationDelay: '0.2s' }} />
+                  <span className="absolute top-3 right-3 text-xl animate-bounce">🎀</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="min-h-[44px] flex flex-col items-center justify-center">
+            {revealed ? (
+              <p className="font-hand text-2xl sm:text-3xl text-[#6D1A36] animate-fade-in">{caption}</p>
+            ) : (
+              <p className="font-sans text-xs text-rose-800 bg-white/75 px-3.5 py-1 rounded-full border border-rose-200 shadow-sm animate-pulse">
+                {percent > 0 ? `${percent}% revealed — keep scratching! ✨` : 'psst... use your finger or mouse ♡'}
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button onClick={paintGoldFoil} className="px-3.5 py-1.5 rounded-full bg-white/80 hover:bg-white text-rose-800 text-xs font-medium shadow-sm border border-rose-200 flex items-center gap-1.5 transition">
+              <RotateCcwIcon className="w-3.5 h-3.5" /> Reset foil
+            </button>
+            <button onClick={() => fileRef.current?.click()} className="px-3.5 py-1.5 rounded-full bg-white/80 hover:bg-white text-rose-800 text-xs font-medium shadow-sm border border-rose-200 flex items-center gap-1.5 transition">
+              <UploadIcon className="w-3.5 h-3.5" /> Upload secret photo
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUpload(f); }} />
+          </div>
+        </div>
+      );
+    };
+
+    // -----------------------------------------------------------------------
+    // Room 4 — Audio Voice Message Card (Web Audio Music Box Fallback)
+    // -----------------------------------------------------------------------
+    const AudioMessageCard = ({ audioTitle, audioSrc }) => {
+      const [playing, setPlaying] = useState(false);
+      const [progress, setProgress] = useState(0);
+      const [elapsed, setElapsed] = useState(0);
+      const audioRef = useRef(null);
+      const synthTimerRef = useRef(null);
+      const progressTimerRef = useRef(null);
+      const audioCtxRef = useRef(null);
+
+      const stopSynth = useCallback(() => {
+        if (synthTimerRef.current) { window.clearInterval(synthTimerRef.current); synthTimerRef.current = null; }
+        if (progressTimerRef.current) { window.clearInterval(progressTimerRef.current); progressTimerRef.current = null; }
+      }, []);
+
+      useEffect(() => () => {
+        stopSynth();
+        if (audioRef.current) audioRef.current.pause();
+      }, [stopSynth]);
+
+      const playMusicBoxNote = (freq) => {
+        try {
+          if (!audioCtxRef.current) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            audioCtxRef.current = new AudioCtx();
+          }
+          const ctx = audioCtxRef.current;
+          if (ctx.state === 'suspended') ctx.resume();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.3);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 1.35);
+        } catch {}
+      };
+
+      const togglePlay = () => {
+        if (audioSrc && audioRef.current) {
+          if (playing) { audioRef.current.pause(); setPlaying(false); }
+          else { audioRef.current.play(); setPlaying(true); }
+          return;
+        }
+        if (playing) { stopSynth(); setPlaying(false); }
+        else {
+          setPlaying(true);
+          const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99, 523.25, 659.25, 783.99, 1046.5];
+          let noteIdx = 1;
+          let sec = elapsed;
+          playMusicBoxNote(melody[0]);
+          synthTimerRef.current = window.setInterval(() => {
+            playMusicBoxNote(melody[noteIdx % melody.length]);
+            noteIdx++;
+          }, 650);
+          progressTimerRef.current = window.setInterval(() => {
+            sec = (sec + 1) % 30;
+            setElapsed(sec);
+            setProgress((sec / 30) * 100);
+          }, 1000);
+        }
+      };
+
+      const formatTime = (s) => `${Math.floor(s / 60)}:${Math.floor(s % 60) < 10 ? '0' : ''}${Math.floor(s % 60)}`;
+
+      return (
+        <div className="w-full max-w-md mx-auto bg-white/85 backdrop-blur-md border border-rose-200 rounded-2xl p-4 shadow-[0_12px_32px_rgba(225,29,72,0.12)] flex items-center gap-4">
+          {audioSrc && (
+            <audio
+              ref={audioRef}
+              src={audioSrc}
+              onTimeUpdate={() => {
+                if (!audioRef.current) return;
+                setElapsed(audioRef.current.currentTime);
+                setProgress((audioRef.current.currentTime / (audioRef.current.duration || 1)) * 100);
+              }}
+              onEnded={() => { setPlaying(false); setProgress(0); setElapsed(0); }}
+            />
+          )}
+          <button onClick={togglePlay} className="relative w-12 h-12 rounded-full bg-gradient-to-br from-rose-500 to-pink-500 text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition shrink-0">
+            {playing && (
+              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center">
+                <HeartIcon className="w-3.5 h-3.5 text-rose-400 animate-ping" />
+              </span>
+            )}
+            {playing ? <PauseIcon className="w-5 h-5" /> : <PlayIcon className="w-5 h-5 ml-0.5" />}
+          </button>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <p className="font-sans text-sm font-semibold text-[#6D1A36] truncate flex items-center gap-1.5">
+                <MusicIcon className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                {audioTitle}
+              </p>
+              <span className="font-sans text-xs text-rose-700/75 tabular-nums">{formatTime(elapsed)}</span>
+            </div>
+            <div className="flex items-center gap-1 h-5 mb-1.5">
+              {Array.from({ length: 22 }).map((_, i) => (
+                <div
+                  key={i}
+                  className={`flex-1 rounded-full transition-all duration-300 ${playing ? 'bg-rose-400 animate-wave' : 'bg-rose-200'}`}
+                  style={{ height: `${playing ? 35 + ((i * 29) % 65) : 25 + ((i * 17) % 45)}%`, animationDelay: `${i * 0.08}s` }}
+                />
+              ))}
+            </div>
+            <div className="w-full h-1.5 bg-rose-100 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-rose-500 to-pink-400 transition-all duration-300" style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // -----------------------------------------------------------------------
+    // Main App Component
+    // -----------------------------------------------------------------------
+    function App() {
+      const [content, setContent] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY_CONTENT);
+          if (saved) return { ...DEFAULT_CONTENT, ...JSON.parse(saved) };
+        } catch {}
+        return DEFAULT_CONTENT;
+      });
+
+      const [room, setRoom] = useState(() => {
+        try {
+          const savedRoom = localStorage.getItem(STORAGE_KEY_ROOM);
+          if (savedRoom) {
+            const parsed = parseInt(savedRoom, 10);
+            if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 6) return parsed;
+          }
+        } catch {}
+        return 0;
+      });
+
+      const [lightboxPhotoId, setLightboxPhotoId] = useState(null);
+      const [openedGifts, setOpenedGifts] = useState([]);
+      const [toast, setToast] = useState(null);
+
+      const openingStars = useRef(
+        Array.from({ length: 28 }).map((_, i) => ({
+          id: i,
+          left: `${(i * 37) % 98}%`,
+          top: `${(i * 23 + 7) % 96}%`,
+          size: i % 3 === 0 ? 14 : 9,
+          delay: `${(i % 6) * 0.45}s`,
+          duration: `${1.8 + (i % 4) * 0.6}s`,
+          isHeart: i % 5 === 0,
+        }))
+      ).current;
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 2600);
+      };
+
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEY_ROOM, String(room)); } catch {}
+      }, [room]);
+
+      const updateContent = (updater) => {
+        setContent((prev) => {
+          const next = updater(prev);
+          try { localStorage.setItem(STORAGE_KEY_CONTENT, JSON.stringify(next)); }
+          catch { showToast('Saved in session (storage full for large images)'); }
+          return next;
+        });
+      };
+
+      useEffect(() => {
+        if (room === 0) {
+          const timer = setTimeout(() => setRoom(1), 2800);
+          return () => clearTimeout(timer);
+        }
+      }, [room]);
+
+      const readFileAsDataURL = (file, cb) => {
+        const reader = new FileReader();
+        reader.onload = () => { if (typeof reader.result === 'string') cb(reader.result); };
+        reader.readAsDataURL(file);
+      };
+
+      const handleGalleryPhotoUpload = (photoId, file) => {
+        readFileAsDataURL(file, (dataUrl) => {
+          updateContent((prev) => ({
+            ...prev,
+            photos: prev.photos.map((p) => (p.id === photoId ? { ...p, src: dataUrl } : p)),
+          }));
+          showToast('Photo updated!');
+        });
+      };
+
+      const handleSecretPhotoUpload = (file) => {
+        readFileAsDataURL(file, (dataUrl) => {
+          updateContent((prev) => ({ ...prev, secretPhotoSrc: dataUrl }));
+          showToast('Secret photo updated!');
+        });
+      };
+
+      const handleAudioUpload = (file) => {
+        readFileAsDataURL(file, (dataUrl) => {
+          updateContent((prev) => ({ ...prev, audioSrc: dataUrl, audioTitle: file.name.replace(/\.[^.]+$/, '') }));
+          showToast('Audio message uploaded!');
+        });
+      };
+
+      const activeLightboxPhoto = content.photos.find((p) => p.id === lightboxPhotoId) || null;
+      const giftBoxImages = { 1: 'sg4.jpeg', 2: 'sg10.jpeg', 3: 'sg2.jpeg' };
+      const toggleGift = (id) => setOpenedGifts((prev) => (prev.includes(id) ? prev : [...prev, id]));
+
+      return (
+        <div className="relative min-h-screen w-full overflow-x-hidden font-sans select-none">
+          {/* ROOM 0 — Lavish Blush-Pink Opening Screen */}
+          {room === 0 && (
+            <div className="min-h-screen w-full bg-gradient-to-br from-[#FFF0F5] via-[#FFD6E4] to-[#FAF3E0] bg-romantic-shift flex flex-col items-center justify-center px-6 text-center relative overflow-hidden">
+              {/* Soft lavish ambient bokeh glows (no sparkles) */}
+              <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-rose-300/35 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-28 -right-20 w-[26rem] h-[26rem] rounded-full bg-pink-200/50 blur-3xl" />
+              <div className="pointer-events-none absolute top-1/4 right-1/4 w-64 h-64 rounded-full bg-amber-100/50 blur-3xl" />
+
+              {/* Subtle floating blush petals */}
+              <FloatingPetals count={10} mode="petals" />
+
+              {/* Frosted luxury card */}
+              <div className="relative z-10 w-full max-w-xl mx-auto flex flex-col items-center bg-white/55 backdrop-blur-xl border border-white/80 rounded-[2rem] px-8 py-12 sm:px-14 sm:py-16 shadow-[0_24px_70px_rgba(157,23,77,0.12)] animate-fade-in">
+                <span className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-rose-50/90 border border-rose-200/80 text-[#9D174D] text-[11px] font-semibold uppercase tracking-[0.22em] mb-7 shadow-sm">
+                  For someone special
+                </span>
+
+                <span className="text-3xl sm:text-4xl mb-4">🎀</span>
+
+                <h1 className="font-serif-rom font-bold text-4xl sm:text-5xl md:text-6xl text-[#6D1A36] leading-[1.15] tracking-tight">
+                  {content.openingTitle}
+                </h1>
+
+                <div className="w-16 h-[1.5px] bg-gradient-to-r from-transparent via-rose-400/70 to-transparent my-6" />
+
+                <p className="text-3xl sm:text-4xl">{content.openingEmojis}</p>
+
+                {/* Minimal progress indicator for auto-transition */}
+                <div className="w-40 h-1 bg-rose-200/60 rounded-full overflow-hidden mt-9">
+                  <div className="h-full bg-gradient-to-r from-rose-400 via-pink-500 to-rose-400 animate-load-fill rounded-full" />
+                </div>
+
+                <button
+                  onClick={() => setRoom(1)}
+                  className="mt-8 px-8 py-3 rounded-full bg-gradient-to-r from-[#E11D48] to-[#EC4899] hover:from-[#BE123C] hover:to-[#DB2777] text-white text-sm font-semibold tracking-wide shadow-[0_12px_30px_rgba(225,29,72,0.28)] transition hover:scale-105 active:scale-95"
+                >
+                  Open your surprise ♡
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ROOM 1 — Cherry Blossom Tree */}
+          {room === 1 && (
+            <div className="min-h-screen w-full bg-gradient-to-b from-[#FFF0F5] via-[#FFE4EC] to-[#FAF3E0] bg-romantic-shift flex flex-col items-center justify-between px-4 pt-12 pb-20 relative overflow-hidden">
+              <FloatingPetals count={18} mode="mixed" />
+              <div className="relative z-20 text-center max-w-xl mx-auto animate-fade-in">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/80 border border-rose-200 text-rose-600 text-xs font-semibold shadow-sm mb-4">
+                  🌸 just for you
+                </span>
+                <h2 className="font-serif-rom italic text-4xl sm:text-6xl text-[#6D1A36] drop-shadow-sm">{content.room1Heading}</h2>
+                <p className="font-hand text-2xl sm:text-3xl text-rose-600 mt-3">{content.room1Signature}</p>
+              </div>
+              <div className="relative z-20 w-full flex-1 flex items-end justify-center my-4">
+                <CherryBlossomTree />
+              </div>
+              <button
+                onClick={() => setRoom(2)}
+                className="relative z-20 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#E11D48] to-[#EC4899] text-white font-semibold text-base shadow-[0_10px_28px_rgba(225,29,72,0.35)] hover:scale-105 active:scale-95 transition flex items-center gap-2"
+              >
+                See our memories <ChevronRightIcon className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* ROOM 2 — Polaroid Scrapbook Gallery */}
+          {room === 2 && (
+            <div className="min-h-screen w-full bg-gradient-to-br from-[#FAF3E0] via-[#FFF9EC] to-[#FFE4EC] flex flex-col items-center px-4 pt-12 pb-24 relative">
+              <FloatingPetals count={10} mode="petals" />
+              <div className="relative z-20 text-center max-w-xl mx-auto mb-10 animate-fade-in">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-amber-200 text-amber-700 text-xs font-semibold shadow-sm mb-3">
+                  📸 scrapbook
+                </span>
+                <h2 className="font-serif-rom italic text-4xl sm:text-5xl text-[#6D1A36]">{content.room2Title}</h2>
+                <p className="font-sans text-sm sm:text-base text-rose-800/80 mt-2">{content.room2Subtitle}</p>
+              </div>
+              <div className="relative z-20 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7 w-full max-w-5xl mb-12">
+                {content.photos.map((photo, idx) => (
+                  <div
+                    key={photo.id}
+                    onClick={() => setLightboxPhotoId(photo.id)}
+                    className="group relative bg-white p-2.5 pb-6 rounded-sm shadow-[0_12px_28px_rgba(109,26,54,0.12)] hover:shadow-[0_18px_36px_rgba(225,29,72,0.22)] cursor-pointer transition-all duration-300 hover:scale-105 hover:z-30"
+                    style={{ transform: `rotate(${photo.rotation}deg)` }}
+                  >
+                    <div
+                      className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-12 h-4 opacity-75 shadow-sm"
+                      style={{
+                        backgroundColor: idx % 3 === 0 ? '#FBCFE8' : idx % 3 === 1 ? '#FDE68A' : '#E9D5FF',
+                        transform: `rotate(${idx % 2 === 0 ? -3 : 4}deg)`,
+                      }}
+                    />
+                    <div className="aspect-square w-full overflow-hidden bg-rose-50">
+                      {photo.src ? (
+                        <img src={photo.src} alt={photo.caption} className="w-full h-full object-cover" />
+                      ) : (
+                        <PastelIllustration theme={photo.theme} />
+                      )}
+                    </div>
+                    <p className="font-hand text-lg sm:text-xl text-[#6D1A36] text-center mt-2.5 leading-tight truncate">{photo.caption}</p>
+                  </div>
+                ))}
+              </div>
+              <button
+                onClick={() => setRoom(3)}
+                className="relative z-20 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#E11D48] to-[#EC4899] text-white font-semibold text-base shadow-[0_10px_28px_rgba(225,29,72,0.35)] hover:scale-105 active:scale-95 transition flex items-center gap-2"
+              >
+                Keep walking <ChevronRightIcon className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* ROOM 3 — Scratch-to-Reveal Card */}
+          {room === 3 && (
+            <div className="min-h-screen w-full bg-gradient-to-br from-[#FFF0F5] via-[#FAF3E0] to-[#FFE4EC] flex flex-col items-center justify-center px-4 py-12 relative">
+              <FloatingPetals count={10} mode="petals" />
+              <div className="relative z-20 text-center max-w-lg mx-auto mb-8 animate-fade-in">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-amber-200 text-amber-700 text-xs font-semibold shadow-sm mb-3">
+                  <span>✨</span> a hidden memory
+                </div>
+                <h2 className="font-serif-rom italic text-3xl sm:text-5xl text-[#6D1A36]">{content.room3Heading}</h2>
+              </div>
+              <div className="relative z-20 w-full">
+                <ScratchCard secretPhotoSrc={content.secretPhotoSrc} onUpload={handleSecretPhotoUpload} caption={content.secretCaption} />
+              </div>
+              <button
+                onClick={() => setRoom(4)}
+                className="relative z-20 mt-10 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#E11D48] to-[#EC4899] text-white font-semibold text-base shadow-[0_10px_28px_rgba(225,29,72,0.35)] hover:scale-105 active:scale-95 transition flex items-center gap-2"
+              >
+                Continue <ChevronRightIcon className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* ROOM 4 — Personal Love Letter & Audio Card */}
+          {room === 4 && (
+            <div className="min-h-screen w-full bg-gradient-to-b from-[#FFE4EC] via-[#FFF0F5] to-[#FFD6E0] flex flex-col items-center px-4 py-12 relative">
+              <FloatingPetals count={12} mode="petals" />
+              <div className="relative z-20 w-full max-w-xl paper-texture rounded-2xl p-7 sm:p-10 shadow-[0_20px_50px_rgba(109,26,54,0.16)] border border-amber-100/90 animate-fade-in mb-7">
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-rose-700 shadow-md flex items-center justify-center border-2 border-rose-200">
+                  <HeartIcon className="w-4 h-4 text-pink-100" />
+                </div>
+                <span className="absolute -top-3 right-4 text-2xl rotate-12 select-none">🎀</span>
+                <HeartIcon className="w-6 h-6 text-rose-400 mb-4 mt-2" />
+                <div className="font-hand text-2xl sm:text-[26px] leading-relaxed text-[#4A1C2A] whitespace-pre-line">{content.letterText}</div>
+                <p className="font-hand text-3xl text-right text-[#6D1A36] mt-8">{content.letterSignature}</p>
+              </div>
+              <div className="relative z-20 w-full mb-8">
+                <AudioMessageCard audioTitle={content.audioTitle} audioSrc={content.audioSrc} />
+              </div>
+              <button
+                onClick={() => setRoom(5)}
+                className="relative z-20 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#E11D48] to-[#EC4899] text-white font-semibold text-base shadow-[0_10px_28px_rgba(225,29,72,0.35)] hover:scale-105 active:scale-95 transition flex items-center gap-2 mb-8"
+              >
+                One last surprise <ChevronRightIcon className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* ROOM 5 — Interactive Gift Boxes */}
+          {room === 5 && (
+            <div className="min-h-screen w-full bg-gradient-to-br from-[#FAF3E0] via-[#FFE4EC] to-[#FFF0F5] flex flex-col items-center justify-center px-4 py-12 relative">
+              <FloatingPetals count={12} mode="mixed" />
+              <div className="relative z-20 text-center max-w-xl mx-auto mb-10 animate-fade-in">
+                <h2 className="font-serif-rom italic text-3xl sm:text-5xl text-[#6D1A36]">{content.room5Heading}</h2>
+              </div>
+              <div className="relative z-20 grid grid-cols-1 sm:grid-cols-3 gap-6 w-full max-w-3xl mb-12">
+                {content.giftBoxes.map((box) => {
+                  const isOpen = openedGifts.includes(box.id);
+                  return (
+                    <button
+                      key={box.id}
+                      onClick={() => toggleGift(box.id)}
+                      type="button"
+                      aria-label={isOpen ? `Message: ${box.message}` : `${box.title}. Tap to unwrap`}
+                      aria-pressed={isOpen}
+                      className="gift-flip-card cursor-pointer bg-transparent border-0 p-0 text-center min-h-[210px] w-full"
+                    >
+                      <div className={`gift-flip-inner rounded-2xl shadow-lg hover:shadow-xl ${isOpen ? 'is-open' : ''}`}>
+                        <div className="gift-flip-face relative overflow-hidden border border-rose-200 rounded-2xl p-6 flex flex-col items-center justify-center">
+                          <img src={giftBoxImages[box.id]} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-black/25" />
+                          <div className="relative z-10 flex flex-col items-center">
+                            <div
+                              className="w-20 h-20 rounded-xl flex items-center justify-center shadow-md mb-4 relative animate-wiggle hover:scale-110 transition-transform"
+                              style={{ backgroundColor: box.color }}
+                            >
+                              <span className="absolute -top-4 text-2xl">🎀</span>
+                              <GiftIcon className="w-10 h-10" style={{ color: box.ribbon }} />
+                            </div>
+                            <p className="font-sans font-semibold text-sm text-white drop-shadow-md">{box.title}</p>
+                            <span className="text-xs text-white mt-1 drop-shadow-md">Tap to unwrap ♡</span>
+                          </div>
+                        </div>
+                        <div className="gift-flip-face gift-flip-back bg-white/90 backdrop-blur-md border border-rose-200 rounded-2xl p-6 flex flex-col items-center justify-center">
+                          <HeartIcon className="w-8 h-8 text-rose-500 mb-3" />
+                          <p className="font-hand text-2xl text-[#6D1A36] leading-snug">{box.message}</p>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                onClick={() => setRoom(6)}
+                className="relative z-20 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#E11D48] to-[#EC4899] text-white font-semibold text-base shadow-[0_10px_28px_rgba(225,29,72,0.35)] hover:scale-105 active:scale-95 transition flex items-center gap-2"
+              >
+                One last room <ChevronRightIcon className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* ROOM 6 — Final Romantic Experience */}
+          {room === 6 && (
+            <div
+              className="min-h-screen w-full flex flex-col items-center justify-center px-6 py-16 text-center relative overflow-hidden"
+              style={{ background: 'radial-gradient(circle at center, #E11D48 0%, #9D174D 58%, #4C0519 100%)' }}
+            >
+              <div className="pointer-events-none absolute top-16 left-10 w-40 h-40 rounded-full bg-pink-300/20 blur-2xl animate-pulse" />
+              <div className="pointer-events-none absolute bottom-20 right-12 w-56 h-56 rounded-full bg-rose-300/15 blur-3xl animate-pulse" style={{ animationDelay: '1.2s' }} />
+              <div className="pointer-events-none absolute top-1/3 right-1/4 w-28 h-28 rounded-full bg-yellow-200/15 blur-2xl animate-pulse" style={{ animationDelay: '0.6s' }} />
+              <FloatingPetals count={26} mode="hearts" />
+              <div className="relative z-20 max-w-2xl mx-auto animate-fade-in">
+                <div className="relative w-24 h-24 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center mx-auto mb-8 shadow-[0_0_50px_rgba(255,255,255,0.35)]">
+                  <HeartIcon className="w-12 h-12 text-pink-100 animate-pulse" />
+                  <span className="absolute -top-2 -right-2 text-2xl animate-bounce">🎀</span>
+                </div>
+                <h1 className="font-hand text-4xl sm:text-6xl md:text-7xl text-white drop-shadow-[0_0_24px_rgba(255,192,203,0.75)] leading-tight">
+                  {content.finalMessage}
+                </h1>
+                <p className="font-sans text-sm sm:text-base text-pink-100/90 mt-6 tracking-wide">{content.finalSubtext} ♡</p>
+                <button
+                  onClick={() => setRoom(0)}
+                  className="mt-12 px-6 py-2.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-sm font-medium border border-white/30 transition flex items-center gap-2 mx-auto hover:scale-105 active:scale-95"
+                >
+                  <RotateCcwIcon className="w-4 h-4" /> Replay from the beginning ↺
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Photo Lightbox Modal */}
+          {activeLightboxPhoto && (
+            <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" onClick={() => setLightboxPhotoId(null)}>
+              <div className="relative bg-white p-4 pb-6 rounded-xl max-w-md w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <button onClick={() => setLightboxPhotoId(null)} className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-lg hover:bg-rose-600 transition">
+                  <XIcon className="w-4 h-4" />
+                </button>
+                <div className="aspect-square w-full overflow-hidden rounded-lg bg-rose-50">
+                  {activeLightboxPhoto.src ? (
+                    <img src={activeLightboxPhoto.src} alt={activeLightboxPhoto.caption} className="w-full h-full object-cover" />
+                  ) : (
+                    <PastelIllustration theme={activeLightboxPhoto.theme} />
+                  )}
+                </div>
+                <p className="font-hand text-2xl sm:text-3xl text-[#6D1A36] text-center mt-4">{activeLightboxPhoto.caption}</p>
+                <div className="flex justify-center mt-4">
+                  <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold cursor-pointer transition">
+                    <UploadIcon className="w-3.5 h-3.5" /> Replace with your photo
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleGalleryPhotoUpload(activeLightboxPhoto.id, f); }} />
+                  </label>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Progress Dots */}
+          {room > 0 && (
+            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/75 backdrop-blur-md border border-rose-200 shadow-md">
+              {[1, 2, 3, 4, 5, 6].map((idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setRoom(idx)}
+                  aria-label={`Go to room ${idx}`}
+                  className={`transition-all duration-300 flex items-center justify-center ${
+                    room === idx ? 'w-5 h-5 text-rose-500 scale-110' : 'w-2.5 h-2.5 rounded-full bg-rose-300/70 hover:bg-rose-400'
+                  }`}
+                >
+                  {room === idx && <HeartIcon className="w-4 h-4" />}
+                </button>
+              ))}
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
